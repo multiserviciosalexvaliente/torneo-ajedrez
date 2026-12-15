@@ -1,0 +1,5 @@
+DEMO PÚBLICA PARA GITHUB PAGES
+Datos completamente ficticios. El torneo real continúa en la V7 local con Python.
+Sube index.html, estilo.css, app.js, demo.js y este LEEME.txt a un repositorio público.
+Settings > Pages > Deploy from a branch > main > /(root) > Save.
+Los datos de las pruebas se guardan en el navegador de cada visitante, no se comparten.
