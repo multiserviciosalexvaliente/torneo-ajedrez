@@ -7,13 +7,30 @@ async function start(){
   const token=new URLSearchParams(location.hash.slice(1)).get('acceso');
   if(!token){await loadScript('./demo.js');await loadScript('./app.js');return;}
   if(!/^[A-Za-z0-9_-]{43}$/.test(token))throw Error('Enlace de acceso incorrecto.');
-  const encrypted=decode('JUNBdKEW+xTvThNjty8VvYCsLI7F4/onZNlOV26hqiNLDrURHyap6vGeaxVBI3usDBH0vRI2UzAajBw3zbFHoSCVWEdvLG+OtWL4TIgsdxj6lXDFhiVHuP3zlFKOtEWJr7l4cPN5DWeqW5P6pc14rxXEOPOKw2pJe1eT4ju04DpVWhGrjQMUHwtCTl+EVti2xlRoYSfU9f3EoDmhut8nJsDlGJWzEJVmrBM/i3o1XKEe9G+22g0/AhRTHqt56+o3cHTu/3HHVtHumdKFLs+9WQWKNnRSekpfsxP4i+lfXV/U5eFE8p9fuPE4qM66FmWOMtHUkWFczK7e3UA6mOMeGT1wU+GzdGvzQzOf0FLnHGqbWUb4AWE69h2VZdltOc0wGJBki4WVHHMT57h7OvZqRXz+jJXMDeQipTFw4YL90+ZZ8yiaTnLkSq5voOY6F6+rDKVYP1TtjEpSaLxhvgglE2tDmGvTCCT0IYicQwxx3MSmzfNcKFn2i4N1YSJ0Ua2Xmeyc/EbdL0DbR8TmbW0bIq3ySJqs0AFNWWVsA6mwAYULLMwneTZHVkv0CcIgRd3jepc7DCMdFOwRlB1UigsJPh+81cZ+cwrBntc4RdeCx694zLj1gHWv/EDE0AoKqUVCdHw6KfC/2lX1Dl+iUrWnxkQIpYddbIPcOl6ZPuMRutxIxPczsxz6pAn/f6Oek/2Qq1OYlEpsK9CpqFXJRtGSHdMIOy4nlSU+bpq0MDgPVfCp+klGWAEBMpOc5y9MFaMefh/hQpRfKIq0aOmjphPvZ8VfR0frA3QMaitTVDWYrOl3vjwpapxG1lw36ocnZ6sl416jtLdo0TKPtGmSlwvscj2RmNE1liwjCLK1j3j5mDaZgeH4olNRXbV/yD7MUSQXE4DFWGv1mRrfr5Be8Tik2yF7LEjNtYv0jLALAQW4i+0/LXAS2eGFKqqPB6DRKBbILg/252+patmyudRqWaxXawnghI+TMdhMMgxe0qp4dTGm2TMMQk0zw1XP7pV+qTGu8UMnSpYuQ6BKp1G8nwexyahmQLeFeZ1eryMGptqwrVGvL1fPWX7aNGfCyflK754cnpFWVDWCmpmyCJ9dgVSpN7tKnqlXyO1m770W5lUie9S76S85lsousO7FZgVGqa8aOynMt3F8mguxudkBKvYNT+i8frPyI47+tGG9r0/IE3x+UHSf+otj1rzJycKncuRkXKhmI6S4VA+e74siJ4NKot7uyAXlyHHBb7vMDg7ArZgLrIgFLvUzZPrS6vMvI4ZQtJRyCXAmpzXvIBXokUgu6FMqrndWTf3RmOBpaSauBIRNrN9mcb49JuOWv7Xhzc/+dRTAnZ6Bp4inns6TujBCxQ9QhEWco3uUHwthHRvC2z4R4IF+RjZvszfCCwcxgzg/xj6fjYrTWaJ7hB9xe/UmuZChnfaJvUHUGB/La8kFAc2pmEXLnPVnZJshdXxWBup8zmheEQUd7IrS7TJ2ImwolLbC23nua1cwdaoR5tZs+eAwrafpMQWlVJgv//Ka1tx4b8zcU1ws++vscRib1vUreUrAd5QF7WVIQidmgR/tkIYvyywOpDwNHFBJ1VdoxP9BuZun1I93KeMKitjgBLhCgCjILeVvJx1RN2XuFJv4mUPk0iXc+ke3BdEc4o0k+MpO5nj586/Cw0GR5ub0y+Tsc5KrHj4gGLxgpFwxEUdALQ0gvAI88ZlhTQSJVkJm6zOz7cbGHY07DtiJirTCQCnL7WCDq4sLnceKNlrqYOM1vQwtKUEz90W5NoA=');
-  const key=await crypto.subtle.importKey('raw',decode(token),'AES-GCM',false,['decrypt']);
-  let clear;
-  try {clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:encrypted.slice(0,12)},key,encrypted.slice(12));}
-  catch {throw Error('La clave del enlace no es válida.');}
-  const roster=JSON.parse(await new Response(new Blob([clear]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
-  if(roster[0].length!==85||roster[1].length!==10)throw Error('Listado incompleto.');
+  const encrypted=decode('TShNVXWL9tUprLtJi9j8nbrpEU3rp57KhkybTd3JqIg+U6T6LPZKQEDuNKVVAR+zc1nhst+IkCyOFuqghjQ78kQ6gR9TZEkngrZxqy8s4Es2noNXoKOoXBlCnZ00dUJb2IXGKXTan9MCddLjyk3xQEx/hBVqqwbNx7Y4alStqNqWCiwWbjxdX4DUmRHbrtsPYlF/772ee/RrOIuDhbjO8A3DqASYRvn/wJV1+/PWEh+80qxzkmwKXxtbD1x+dXG3bdw8dHw+fMYP3OkFSkBWEMijNrL2qtkw1QI+WwHE0bC5CD4QfY+vH+lS9qHNrkOEoM38pOiPpEMSVlIt/EUB1A3JoQsHKO3rHAguQyCoQ2Wr3HK4/dEebBrXu7kVil+yn/Mm8NvqkXv1FAnpn1c3Ri+JnIDh/+buPdy2R6Qxf11O6GVLLCukfo3hX29ktm3KVhvJLyXKaqkHQFpGjgxPRLLKLecuMfjishzDgLUei9YEPovT5lPawwHB+6J+88IEExzXAc4lM26W4+EEauKVaDwQNB1QQAYxSh3cEj13qRd/gUOL52MOXbWyMpMVKdc+AIzu709oVmAAR/68/vpcplmvP9I+CHlzqicqe4zXxhn0DNi3fbyW8pFzBdyJ8bexbAFa4gRRGtPN2AjrJT2wgqGfHiC11G3eQliQDwHEWCBBG6Ugx3IXuAG0Mo5MrjjjgeM+CqKLd5DcdEUs5zJP97euvOL20JHQnRks6QeeNKJWYj3yCZRG5FCMT+HDC7OKIIWh+mdXtCcj6ivjs8I+tR21Aie3fpJ+lhJursMqX5wY1EU/y+8jvmj2r/3+cFgD62OyrRZeLUIJPjStUXxtn8iF3WvTX1yiKJWF0//Fj/gpN5eIbngP+U/TC7sLmGSz5MgT2F9AwDr9663MDWZesSg3Fy2pgNEg1OhZqa2X/aGV04oNvsRm9jTA+RwhPvFlXX1CxvTxCt78W0mLwAbklFLtpWgOZfK541AplmegmNctHSyPyULlZYeXIzt1n/orr/lFbzk5BouBekKdakZgB5nGTpjLU2DPTZBvsWhgXARF1ivMZNdlRzaUy0stGPLJv9aHRB6/llwl4wgEiwaIyeu7cZJPtMUvdLLpeKOUEDaQWBEjml4yk3tvDFWluHuDamOXlRXv1ssCLxShPg9sevHXc1iLOl5TkLYPMRuZUDIL/dvxDtBM7y2OkSFCx9HVKElJ/kSJGwPoIcI59iYv9O3xBA7NcpYSRoJFoVsvnlvVEhYofBHxobBsX3pLCLxFPwoE4U+WEkaAWJIN5HS2c5LGh7QOoGcib0dVb+efUL+/gO+DeqcsqneoR5LbDAakcvWElD1clRLJq+prBlWMeEkYl8BE+2OUugVD3Xb0wGC7s5YfN5BzNnpBBaubnGcbLqi0zLscjH6ItPl0RmpFuoUFlJ6IZtLRWqJbrN2ra4yfyyz47AG5xdtD6u0Pitgog5cAyFJXkQrC563DEErJAW7iib0T5OS50cH6NpKMhjDm9Qf6j2u7LWI1PnwyrJuTYwP/MyZro1xU+0fFErJqvQ6/IEc2cTSUyRzSOtZ0oYP96vl/e4OUMZnUfMAiySEnA7CyDCutp8FLuaS1puyhVA5o/KflTMC1R+5PA05DLZbtqD3CkZoCmXvR2XvLWYrUVrZzrF7mFL2SCv1LNBIb7SQSa/R0ZAhlbiV1Yfn7rs0NRNTKcEhPCdbO3bSRJlJIyIIHQACXslIiC3Jm9xNbyQxsl9bT7nm/tMvyqHDccZ4+BRqA5uYDbbBx1kyjyyOK+n6PU39OxgJM');
+  if(!crypto.subtle || typeof DecompressionStream==='undefined')throw Error('Utiliza un navegador actualizado.');
+  const roster=await new Promise(resolve=>{
+    const dlg=document.createElement('dialog');
+    dlg.setAttribute('aria-labelledby','private-login-title');
+    dlg.style.cssText='width:min(440px,calc(100% - 32px));max-width:100%;border:1px solid #d5e0dc;border-radius:20px;padding:32px;background:#fff;color:#152e3b;box-shadow:0 24px 80px #102e4055;';
+    dlg.innerHTML='<form style="display:grid;gap:15px;margin:0"><div style="font-size:36px;color:#0d5947">♞</div><div style="font-size:12px;letter-spacing:2px;color:#52786c;font-weight:700">TORNEO DE AJEDREZ · 2026</div><h2 id="private-login-title" style="font-size:27px;margin:0">Acceso al torneo real</h2><p style="color:#52636e;margin:0">Introduce tus credenciales para desbloquear el listado de participantes.</p><label for="private-user">Nombre de usuario</label><input id="private-user" autocomplete="username" required style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #aebfbd;border-radius:8px;font-size:16px"><label for="private-password">Contraseña</label><input id="private-password" type="password" autocomplete="current-password" required style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #aebfbd;border-radius:8px;font-size:16px"><p role="alert" style="color:#a62323;margin:0;min-height:1em"></p><button type="submit" style="background:#0d5947;color:white;padding:13px;border:0;border-radius:8px;font-size:16px;font-weight:700;cursor:pointer">Iniciar sesión</button><a href="./" style="color:#47685e;text-align:center;font-size:13px">Volver a la demostración</a></form>';
+    const style=document.createElement('style');style.textContent='dialog[aria-labelledby="private-login-title"]::backdrop{background:#102d3ce6;backdrop-filter:blur(8px)}';document.head.append(style);
+    document.body.append(dlg);dlg.addEventListener('cancel',e=>e.preventDefault());dlg.showModal();
+    const form=dlg.querySelector('form'),user=dlg.querySelector('#private-user'),password=dlg.querySelector('#private-password'),button=dlg.querySelector('button'),error=dlg.querySelector('[role=alert]');
+    form.addEventListener('submit',async e=>{
+      e.preventDefault();if(button.disabled)return;button.disabled=true;button.textContent='Verificando…';error.textContent='';
+      try{
+        const secret=new TextEncoder().encode(JSON.stringify([token,user.value.trim().normalize('NFC').toLocaleLowerCase('es'),password.value]));
+        const material=await crypto.subtle.importKey('raw',secret,'PBKDF2',false,['deriveKey']);
+        const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:encrypted.slice(0,16),iterations:600000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['decrypt']);
+        const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:encrypted.slice(16,28)},key,encrypted.slice(28));
+        const data=JSON.parse(await new Response(new Blob([clear]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+        if(data[0].length!==85||data[1].length!==10)throw Error('Listado incompleto.');
+        password.value='';dlg.close();dlg.remove();style.remove();resolve(data);
+      }catch{error.textContent='Nombre, contraseña o enlace incorrectos.';password.value='';password.focus();}
+      finally{button.disabled=false;button.textContent='Iniciar sesión';}
+    });
+  });
 'use strict';
 // Motor local; los datos reales solo existen en memoria tras descifrar el listado.
 window.Demo = (() => {
@@ -74,7 +91,7 @@ window.Demo = (() => {
   return {load:()=>state(),action};
 })();
 
-  document.querySelector('.sidebar-bottom .local').replaceChildren(Object.assign(document.createElement('i'),{}),document.createTextNode(' TORNEO · Acceso por enlace'));
+  document.querySelector('.sidebar-bottom .local').replaceChildren(Object.assign(document.createElement('i'),{}),document.createTextNode(' TORNEO · Acceso privado'));
   document.querySelector('main header .eyebrow').textContent='CONTROL DE COMPETICIÓN';
   await loadScript('./app.js');
 }
