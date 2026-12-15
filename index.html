@@ -1,4 +1,85 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Torneo de ajedrez | Gestión</title><link rel="stylesheet" href="./estilo.css"><script defer src="./demo.js"></script><script defer src="./app.js"></script></head><body>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Torneo de ajedrez | Gestión</title><link rel="stylesheet" href="./estilo.css"><script type="module">
+const loadScript = src => new Promise((resolve,reject)=>{
+  const s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=()=>reject(Error('No se pudo cargar '+src));document.head.append(s);
+});
+const decode = value => Uint8Array.from(atob(value.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(value.length/4)*4,'=')),c=>c.charCodeAt(0));
+async function start(){
+  const token=new URLSearchParams(location.hash.slice(1)).get('acceso');
+  if(!token){await loadScript('./demo.js');await loadScript('./app.js');return;}
+  if(!/^[A-Za-z0-9_-]{43}$/.test(token))throw Error('Enlace de acceso incorrecto.');
+  const encrypted=decode('JUNBdKEW+xTvThNjty8VvYCsLI7F4/onZNlOV26hqiNLDrURHyap6vGeaxVBI3usDBH0vRI2UzAajBw3zbFHoSCVWEdvLG+OtWL4TIgsdxj6lXDFhiVHuP3zlFKOtEWJr7l4cPN5DWeqW5P6pc14rxXEOPOKw2pJe1eT4ju04DpVWhGrjQMUHwtCTl+EVti2xlRoYSfU9f3EoDmhut8nJsDlGJWzEJVmrBM/i3o1XKEe9G+22g0/AhRTHqt56+o3cHTu/3HHVtHumdKFLs+9WQWKNnRSekpfsxP4i+lfXV/U5eFE8p9fuPE4qM66FmWOMtHUkWFczK7e3UA6mOMeGT1wU+GzdGvzQzOf0FLnHGqbWUb4AWE69h2VZdltOc0wGJBki4WVHHMT57h7OvZqRXz+jJXMDeQipTFw4YL90+ZZ8yiaTnLkSq5voOY6F6+rDKVYP1TtjEpSaLxhvgglE2tDmGvTCCT0IYicQwxx3MSmzfNcKFn2i4N1YSJ0Ua2Xmeyc/EbdL0DbR8TmbW0bIq3ySJqs0AFNWWVsA6mwAYULLMwneTZHVkv0CcIgRd3jepc7DCMdFOwRlB1UigsJPh+81cZ+cwrBntc4RdeCx694zLj1gHWv/EDE0AoKqUVCdHw6KfC/2lX1Dl+iUrWnxkQIpYddbIPcOl6ZPuMRutxIxPczsxz6pAn/f6Oek/2Qq1OYlEpsK9CpqFXJRtGSHdMIOy4nlSU+bpq0MDgPVfCp+klGWAEBMpOc5y9MFaMefh/hQpRfKIq0aOmjphPvZ8VfR0frA3QMaitTVDWYrOl3vjwpapxG1lw36ocnZ6sl416jtLdo0TKPtGmSlwvscj2RmNE1liwjCLK1j3j5mDaZgeH4olNRXbV/yD7MUSQXE4DFWGv1mRrfr5Be8Tik2yF7LEjNtYv0jLALAQW4i+0/LXAS2eGFKqqPB6DRKBbILg/252+patmyudRqWaxXawnghI+TMdhMMgxe0qp4dTGm2TMMQk0zw1XP7pV+qTGu8UMnSpYuQ6BKp1G8nwexyahmQLeFeZ1eryMGptqwrVGvL1fPWX7aNGfCyflK754cnpFWVDWCmpmyCJ9dgVSpN7tKnqlXyO1m770W5lUie9S76S85lsousO7FZgVGqa8aOynMt3F8mguxudkBKvYNT+i8frPyI47+tGG9r0/IE3x+UHSf+otj1rzJycKncuRkXKhmI6S4VA+e74siJ4NKot7uyAXlyHHBb7vMDg7ArZgLrIgFLvUzZPrS6vMvI4ZQtJRyCXAmpzXvIBXokUgu6FMqrndWTf3RmOBpaSauBIRNrN9mcb49JuOWv7Xhzc/+dRTAnZ6Bp4inns6TujBCxQ9QhEWco3uUHwthHRvC2z4R4IF+RjZvszfCCwcxgzg/xj6fjYrTWaJ7hB9xe/UmuZChnfaJvUHUGB/La8kFAc2pmEXLnPVnZJshdXxWBup8zmheEQUd7IrS7TJ2ImwolLbC23nua1cwdaoR5tZs+eAwrafpMQWlVJgv//Ka1tx4b8zcU1ws++vscRib1vUreUrAd5QF7WVIQidmgR/tkIYvyywOpDwNHFBJ1VdoxP9BuZun1I93KeMKitjgBLhCgCjILeVvJx1RN2XuFJv4mUPk0iXc+ke3BdEc4o0k+MpO5nj586/Cw0GR5ub0y+Tsc5KrHj4gGLxgpFwxEUdALQ0gvAI88ZlhTQSJVkJm6zOz7cbGHY07DtiJirTCQCnL7WCDq4sLnceKNlrqYOM1vQwtKUEz90W5NoA=');
+  const key=await crypto.subtle.importKey('raw',decode(token),'AES-GCM',false,['decrypt']);
+  let clear;
+  try {clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:encrypted.slice(0,12)},key,encrypted.slice(12));}
+  catch {throw Error('La clave del enlace no es válida.');}
+  const roster=JSON.parse(await new Response(new Blob([clear]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+  if(roster[0].length!==85||roster[1].length!==10)throw Error('Listado incompleto.');
+'use strict';
+// Motor local; los datos reales solo existen en memoria tras descifrar el listado.
+window.Demo = (() => {
+  const key = 'ajedrez-real-v7-2026';
+  const A = roster[0].map(([nombre,curso],i)=>({grupo:'A',id:i+1,nombre,curso}));
+  const J = roster[1].map((nombre,i)=>({grupo:'J',id:i+1,nombre,curso:'Jubilados'}));
+  const players = [...A,...J];
+  const pid = (g,n)=>g+':'+n;
+  const fresh = ()=>({tanda:0,activos:[],restantes:A.map(p=>p.id),asignados:[],ausentes:[],curso:[],historial:[],numero:0,stats:Object.fromEntries(players.map(p=>[pid(p.grupo,p.id),{v:0,t:0,d:0}]))});
+  let d=fresh();
+  try { const saved=localStorage.getItem(key); if(saved) d=JSON.parse(saved); } catch { d=fresh(); }
+  const absent=(g,n)=>d.ausentes.includes(pid(g,n));
+  const available=(g,ids)=>ids.filter(n=>!absent(g,n));
+  const occupied=(g,n)=>d.curso.some(p=>p[g==='A'?'a':'j']===n);
+  function fail(msg){throw Error(msg);}
+  function match(p){return {id:p.id,alumno:A[p.a-1].nombre,jubilado:J[p.j-1].nombre,curso_alumno:A[p.a-1].curso,curso_jubilado:'Jubilados'};}
+  function state(mensaje){
+    const participantes=players.map(p=>({...p,ausente:absent(p.grupo,p.id),ocupado:occupied(p.grupo,p.id)}));
+    const clasificacion=participantes.map(p=>{const {v,t,d:der}=d.stats[pid(p.grupo,p.id)];return {...p,v,t,d:der,pj:v+t+der,puntos:3*v+t};}).filter(p=>(p.grupo==='J'||d.asignados.includes(p.id))&&(!p.ausente||p.pj)).sort((a,b)=>b.puntos-a.puntos||a.nombre.localeCompare(b.nombre,'es'));
+    let last=null,pos=0;clasificacion.forEach((p,i)=>{if(p.puntos!==last){last=p.puntos;pos=i+1;}p.pos=pos;});
+    return {mensaje,tanda:d.tanda,alumnos:available('A',d.activos).length,jubilados:available('J',J.map(p=>p.id)).length,ausentes:d.ausentes.length,restantes:available('A',d.restantes).length,curso:d.curso.map(match),historial:d.historial.slice().reverse().map(p=>({...match(p),resultado:p.resultado,tanda:p.tanda})),clasificacion,participantes};
+  }
+  function action(name,p={}){
+    const before=JSON.stringify(d);let msg='';
+    try {
+      switch(name){
+        case 'configurar': {
+          if(d.tanda===2||d.curso.length)fail('No puedes cambiar de tanda mientras haya partidas o si ya estás en la segunda.');
+          const presentes=available('A',d.restantes);
+          if(!Number.isInteger(p.cantidad)||p.cantidad<1||p.cantidad>presentes.length)fail(`Introduce entre 1 y ${presentes.length} alumnos presentes.`);
+          const end=p.cantidad===presentes.length?d.restantes.length:d.restantes.indexOf(presentes[p.cantidad-1])+1;
+          d.activos=d.restantes.splice(0,end);d.asignados.push(...d.activos);d.tanda++;msg=`Tanda ${d.tanda} activada: ${p.cantidad} alumnos presentes.`;break;
+        }
+        case 'ausencia': {
+          const pl=players.find(x=>x.grupo===p.grupo&&x.id===p.id);if(!pl||typeof p.ausente!=='boolean')fail('Participante no válido.');
+          if(p.ausente&&occupied(p.grupo,p.id))fail('Termina primero la partida de este participante.');
+          const k=pid(p.grupo,p.id);d.ausentes=d.ausentes.filter(x=>x!==k);if(p.ausente)d.ausentes.push(k);msg=`${pl.nombre}: ${p.ausente?'ausente':'presente'}.`;break;
+        }
+        case 'sortear': {
+          if(!d.tanda)fail('Configura primero la tanda.');const pairs=[];
+          for(const a of available('A',d.activos))for(const j of available('J',J.map(x=>x.id)))if(!occupied('A',a)&&!occupied('J',j)&&!d.historial.some(h=>h.a===a&&h.j===j))pairs.push({a,j});
+          if(!pairs.length)fail('No hay enfrentamientos disponibles. Comprueba los jugadores libres o las partidas ya jugadas.');
+          const pair=pairs[Math.floor(Math.random()*pairs.length)];d.curso.push({...pair,id:++d.numero});msg=`Partida ${d.numero} generada.`;break;
+        }
+        case 'terminar': {
+          const i=d.curso.findIndex(x=>x.id===p.id);if(i<0)fail('La partida ya no está en curso.');if(!['1','2','3'].includes(p.resultado))fail('Resultado no válido.');
+          const match=d.curso.splice(i,1)[0],a=d.stats[pid('A',match.a)],j=d.stats[pid('J',match.j)];
+          if(p.resultado==='1'){a.v++;j.d++;}else if(p.resultado==='2'){j.v++;a.d++;}else{a.t++;j.t++;}
+          d.historial.push({...match,resultado:p.resultado,tanda:d.tanda});msg='Resultado registrado. Ambos jugadores quedan libres.';break;
+        }
+        case 'reiniciar':d=fresh();msg='Torneo reiniciado.';break;
+        default:fail('Acción no válida.');
+      }
+      try{localStorage.setItem(key,JSON.stringify(d));}catch{fail('No se pudo guardar en este navegador.');}
+    }catch(e){d=JSON.parse(before);throw e;}
+    return state(msg);
+  }
+  return {load:()=>state(),action};
+})();
+
+  document.querySelector('.sidebar-bottom .local').replaceChildren(Object.assign(document.createElement('i'),{}),document.createTextNode(' TORNEO · Acceso por enlace'));
+  document.querySelector('main header .eyebrow').textContent='CONTROL DE COMPETICIÓN';
+  await loadScript('./app.js');
+}
+start().catch(e=>{document.getElementById('notice').hidden=false;document.getElementById('notice').classList.add('error');document.getElementById('notice').textContent='No se ha podido abrir el torneo: '+e.message;document.getElementById('saved').textContent='Error de acceso';document.querySelectorAll('button').forEach(b=>b.disabled=true);});
+</script></head><body>
 <aside class="sidebar"><div class="brand"><div class="mark">♞</div><div><strong>AJEDREZ</strong><small>TORNEO 2026</small></div></div><div class="nav-label">GESTIÓN DEL TORNEO</div><nav><button data-view="panel" class="active"><span>▦</span> Panel de control</button><button data-view="clasificacion"><span>♜</span> Clasificación</button><button data-view="ausencias"><span>◎</span> Asistencia</button><button data-view="historial"><span>◷</span> Historial</button></nav><div class="sidebar-bottom"><div class="local"><i></i> DEMO · Datos ficticios</div><button id="reset" class="reset">Reiniciar torneo</button><small>17 de diciembre de 2026</small></div></aside>
 <main><header><div><div class="eyebrow">CONTROL DE COMPETICIÓN · DEMOSTRACIÓN</div><h1 id="title">Panel de control</h1><p id="subtitle">Gestiona los enfrentamientos entre alumnos y jubilados.</p></div><div class="header-side"><span class="tag" id="tanda">Sin iniciar</span><span class="saved" id="saved">Conectando…</span></div></header>
 <div id="notice" role="status" aria-live="polite" hidden></div>
