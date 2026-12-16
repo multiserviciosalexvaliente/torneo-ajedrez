@@ -30,7 +30,7 @@ const Demo = (() => {
   function fail(msg){throw Error(msg);}
   function match(p){
     const [x,y]=pairKeys(p).map(k=>byKey.get(k));
-    return {id:p.id,jugador1:x.nombre,jugador2:y.nombre,curso1:x.curso,curso2:y.curso,grupo1:x.grupo,grupo2:y.grupo};
+    return {id:p.id,jugador1:x.nombre,jugador2:y.nombre,curso1:x.curso,curso2:y.curso,grupo1:x.grupo,grupo2:y.grupo,desempate:!!p.desempate};
   }
   function state(mensaje){
     const participantes=players.map(p=>({...p,ausente:absent(p.grupo,p.id),ocupado:occupied(p.grupo,p.id)}));
@@ -75,17 +75,33 @@ const Demo = (() => {
           for(const x of a)for(const y of j)add(x,y);
           for(const group of [a,j])for(let x=0;x<group.length;x++)for(let y=x+1;y<group.length;y++)add(group[x],group[y]);
           if(!pairs.length)fail('No hay dos jugadores libres disponibles.');
-          // Primero evitar repeticiones de ambas tandas; después priorizar las mixtas y equilibrar las partidas.
+          // Desempate del liderato durante las partidas normales, por categoría y con la clasificación compartida.
           const pj=k=>{const s=d.stats[k];return s.v+s.t+s.d;};
-          const priority=pair=>{const x=pj(pair.p1),y=pj(pair.p2);return [pair.repeticiones,pair.mixta?0:1,Math.min(x,y),Math.max(x,y)];};
-          let best=[Infinity,Infinity,Infinity,Infinity], fair=[];
+          const points=k=>3*d.stats[k].v+d.stats[k].t;
+          const leaders=new Map();
+          for(const group of ['A','J']){
+            const ranked=players.filter(q=>q.grupo===group&&(group==='J'||d.asignados.includes(q.id))).map(q=>pid(group,q.id)).filter(k=>!d.ausentes.includes(k)||pj(k)>0);
+            const top=Math.max(0,...ranked.map(points));
+            leaders.set(group,new Set(top>0?ranked.filter(k=>points(k)===top):[]));
+          }
+          const isTie=pair=>!pair.mixta&&leaders.get(pair.p1[0]).has(pair.p1)&&leaders.get(pair.p1[0]).has(pair.p2);
+          // Tras unas tablas en un desempate, dar opción a otras partidas antes de repetir inmediatamente la misma pareja.
+          const lastByPlayer=new Map();
+          for(const h of d.historial)for(const k of pairKeys(h))lastByPlayer.set(k,h);
+          const urgent=pair=>{
+            if(!isTie(pair))return false;
+            const last=lastByPlayer.get(pair.p1);
+            return !(last&&last===lastByPlayer.get(pair.p2)&&last.desempate&&last.resultado==='3');
+          };
+          const priority=pair=>{const x=pj(pair.p1),y=pj(pair.p2);return [urgent(pair)?0:1,pair.repeticiones,pair.mixta?0:1,Math.min(x,y),Math.max(x,y)];};
+          let best=[Infinity,Infinity,Infinity,Infinity,Infinity], fair=[];
           for(const pair of pairs){
             const score=priority(pair);
-            const cmp=score[0]-best[0]||score[1]-best[1]||score[2]-best[2]||score[3]-best[3];
+            const cmp=score[0]-best[0]||score[1]-best[1]||score[2]-best[2]||score[3]-best[3]||score[4]-best[4];
             if(cmp<0){best=score;fair=[pair];}
             else if(cmp===0)fair.push(pair);
           }
-          const {p1,p2,repeticiones}=fair[Math.floor(Math.random()*fair.length)];d.curso.push({p1,p2,id:++d.numero});msg=`Partida ${d.numero} generada.`+(repeticiones?' Enfrentamiento repetido: no había una pareja libre que se hubiera enfrentado menos veces.':'');break;
+          const selected=fair[Math.floor(Math.random()*fair.length)], {p1,p2,repeticiones}=selected, desempate=isTie(selected);d.curso.push({p1,p2,id:++d.numero,desempate});msg=`Partida ${d.numero} generada.`+(desempate?' Desempate del primer puesto de '+(p1[0]==='A'?'alumnos.':'jubilados.'):'')+(repeticiones?' Enfrentamiento repetido.':'');break;
         }
         case 'terminar': {
           const i=d.curso.findIndex(x=>x.id===p.id);if(i<0)fail('La partida ya no está en curso.');if(!['1','2','3'].includes(p.resultado))fail('Resultado no válido.');
