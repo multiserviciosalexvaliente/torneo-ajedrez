@@ -23,7 +23,7 @@ const loadScript = src => new Promise((resolve,reject)=>{
 });
 const decode = value => Uint8Array.from(atob(value.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(value.length/4)*4,'=')),c=>c.charCodeAt(0));
 async function start(){
-  if(new URLSearchParams(location.search).get('demo')==='1'){await loadScript('./demo-archivo-v1.js');await loadScript('./app-archivo-v1.js');return;}
+  if(new URLSearchParams(location.search).get('demo')==='1'){await loadScript('./demo-tandas-v2.js');await loadScript('./app-archivo-v1.js');return;}
   if(location.hash.startsWith('#acceso=')) history.replaceState(null,'',location.pathname+location.search);
   const encrypted=decode('BH7vND4brpMJhh+7v+aAroTwv4GF+WKIq6M1UBifr+xbu+0F9ZQFR6GfL0ps73rUArnlhGtACYFSsMZAxCC/CXDQkFeSqCEnq9mDB6b2ylCjMwPdESbH9eJpjuHEKalTHVR8TiA4o7Z67Emk1j4Iit0gm6Z3MUBBC3HVh3cNxPEhLao6cUIhEI8UBzAJO+KbZM1dMBqlLVth4Wv5Z3xEu4hsjJOdowWTKUPy+EE9O+zykAW724mI+6CbTuiwR605Vl7au+swfi+J6YuVMPKLg7Jn9Eq828kanjobV7nNpnwogyAqriQnIIZMrUT7afpyEApzd1T2bvV2OpzcdeqdB7pCGUSVOqs55xlEw8vlqlWNvfXy+H0FriDj8L8LZURhtfE0AeY+gTmu9TYW+dbJAQlxu21yIMw10ddBIbN7wRyeOiewPhwGhFJen7BwcsxLHhVEdVb5OAJfFjIlkF+yjtszg9gtjB9MHRt1uzdCDdfhhLHffSW3ihb3b/E8uP38o9FeC3lTfu9GVL0Pikp0N4l8dk4Jls8SOwCC7bEOeyfE+spH97I4cDJAFYiB0lEGHhktOMwDVYjnh64jrCEvuO2cBDKj9FPV0eF78CqkdoT6/w/xQoWk7IpdPamzO9HVDHj3icO1xlQqABNq1cEofgloTgEMzuoT96kEhZyRGHW+81AHpFXGNuHQnt5DTWYqRg4BYIXB6I4kJ0lMVNY9Zf3qt4vncoetZPzz4Sf2471eOeYKYd0w/IhWIKnfSY3p5jJahJqmWdw+T1LR/Xx2sXiOBnJz8kfmyf2Q4IaV/NB784C9qFCiaSPPE7qeIssbteDM1pA4qvxe4AWrS3ArD3StlEPo1EGIk42PYXZk9mXRdp1lOgACN9gunDnxfkVSj7IYyUJyibi9GhHWinBPEZskp3m6SPFtJAy7JcmZBhN36L1ffvfw88GNdCZ9po/CX8MOAb4NREF0KdRAbCD8yW6hzJx/vyxeHcvM8rZU8pODYtaMsy8iNKuPLTquHAN5aHFnMX0Vpp4601TENtu5M21vCwmo6HG1AxZWOqMAydhuMSNp6LOj0mvQcbsBE4atEe7F2RiI1uBFtIE428qH+w6BfAHbE/qj+rULk6COHzBCVj4URhn1ezyxsNUM2zGMf2kTg/9e+n6aGhZT3sCzUYaOCOsov1oyelC7fvr4jlIGr7HM8Lbcdeup5LA6bqGqbqWkf0lhYOUOzAvD2oSY1gcKUgXLJSwwKts1tRo+wh/Ag/Aszs7v8llRIkfqKNlGvlOFxuv65W05FHPN3MKubWAs64p9Lz1VSCim8f0LihN8m9au68X9f4c7Bcx1SrhYVgQp9pua1/EtbNQvTGl6l/A5WhxDUVEdoQM9vnb78FdBtOQT3KFzDMbOCHw7nMUyADL5xeT1dgZDvoiR2jJ6ghfrlRAZst27FF60sPI6lbrO2QxOnhcicqYCBxfIay2AxKrNhZxHgDOkat71PtA7ciYao7voMRjCTN0wMT0Bq7+sBCr1+I7S2ZCJ/Feh5xcxUmph3XcLAffqjPN9BjIU9U0RUPYH2hrCn1IOncgxudglf3I5oHiIccGI5GkUTm8pPmZ6kXLXRwQ7QjhIzpkVZFS+mdluoudFdnoJymvHJVpULHHrcwA/dMjwi1fmY9ftpTqRfN9ueYOtFvAqZ/6+bqNhDO+wxwyKRI39dQZLdP0VPmEsN70vwvRe3gRfIUheFKT30QQwJqPUM/SZAn2yPajbNc1TjSwz7fopQsdT/NCMGxQAl+C0fPjGwW9XbWUf6OgBwiCskoY4');
   if(!crypto.subtle || typeof DecompressionStream==='undefined')throw Error('Utiliza un navegador actualizado.');
@@ -194,6 +194,13 @@ window.Demo = (() => {
           if(!pairs.length)fail('No hay dos jugadores libres disponibles.');
           // Desempate del liderato durante las partidas normales, por categoría y con la clasificación compartida.
           const pj=k=>{const s=d.stats[k];return s.v+s.t+s.d;};
+          // Participación de esta tanda: empieza en cero para todos, incluidos los jubilados.
+          // Se reconstruye del historial para conservar compatibilidad con las copias guardadas.
+          const gamesThisShift=new Map();
+          for(const h of d.historial)if(h.tanda===d.tanda){
+            for(const k of pairKeys(h))gamesThisShift.set(k,(gamesThisShift.get(k)||0)+1);
+          }
+          const pjTanda=k=>gamesThisShift.get(k)||0;
           const points=k=>3*d.stats[k].v+d.stats[k].t;
           const leaders=new Map();
           for(const group of ['A','J']){
@@ -210,7 +217,12 @@ window.Demo = (() => {
             const last=lastByPlayer.get(pair.p1);
             return !(last&&last===lastByPlayer.get(pair.p2)&&last.desempate&&last.resultado==='3');
           };
-          const priority=pair=>{const x=pj(pair.p1),y=pj(pair.p2);return [Number(x>0)+Number(y>0),urgent(pair)?0:1,pair.repeticiones,pair.mixta?0:1,Math.min(x,y),Math.max(x,y)];};
+          const priority=pair=>{
+            const x=pjTanda(pair.p1),y=pjTanda(pair.p2);
+            // Primero cubrir las primeras partidas de la tanda. Los desempates
+            // tienen prioridad una vez que los dos candidatos ya han jugado en ella.
+            return [Number(x>0)+Number(y>0),x>0&&y>0&&urgent(pair)?0:1,pair.repeticiones,pair.mixta?0:1,Math.min(x,y),Math.max(x,y)];
+          };
           let best=[Infinity,Infinity,Infinity,Infinity,Infinity,Infinity], fair=[];
           for(const pair of pairs){
             const score=priority(pair);
