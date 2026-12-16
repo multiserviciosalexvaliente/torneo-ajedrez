@@ -22,7 +22,7 @@ const loadScript = src => new Promise((resolve,reject)=>{
 });
 const decode = value => Uint8Array.from(atob(value.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(value.length/4)*4,'=')),c=>c.charCodeAt(0));
 async function start(){
-  if(new URLSearchParams(location.search).get('demo')==='1'){await loadScript('./demo-v9.js');await loadScript('./app-v10.js');return;}
+  if(new URLSearchParams(location.search).get('demo')==='1'){await loadScript('./demo-v11.js');await loadScript('./app-v10.js');return;}
   if(location.hash.startsWith('#acceso=')) history.replaceState(null,'',location.pathname+location.search);
   const encrypted=decode('BH7vND4brpMJhh+7v+aAroTwv4GF+WKIq6M1UBifr+xbu+0F9ZQFR6GfL0ps73rUArnlhGtACYFSsMZAxCC/CXDQkFeSqCEnq9mDB6b2ylCjMwPdESbH9eJpjuHEKalTHVR8TiA4o7Z67Emk1j4Iit0gm6Z3MUBBC3HVh3cNxPEhLao6cUIhEI8UBzAJO+KbZM1dMBqlLVth4Wv5Z3xEu4hsjJOdowWTKUPy+EE9O+zykAW724mI+6CbTuiwR605Vl7au+swfi+J6YuVMPKLg7Jn9Eq828kanjobV7nNpnwogyAqriQnIIZMrUT7afpyEApzd1T2bvV2OpzcdeqdB7pCGUSVOqs55xlEw8vlqlWNvfXy+H0FriDj8L8LZURhtfE0AeY+gTmu9TYW+dbJAQlxu21yIMw10ddBIbN7wRyeOiewPhwGhFJen7BwcsxLHhVEdVb5OAJfFjIlkF+yjtszg9gtjB9MHRt1uzdCDdfhhLHffSW3ihb3b/E8uP38o9FeC3lTfu9GVL0Pikp0N4l8dk4Jls8SOwCC7bEOeyfE+spH97I4cDJAFYiB0lEGHhktOMwDVYjnh64jrCEvuO2cBDKj9FPV0eF78CqkdoT6/w/xQoWk7IpdPamzO9HVDHj3icO1xlQqABNq1cEofgloTgEMzuoT96kEhZyRGHW+81AHpFXGNuHQnt5DTWYqRg4BYIXB6I4kJ0lMVNY9Zf3qt4vncoetZPzz4Sf2471eOeYKYd0w/IhWIKnfSY3p5jJahJqmWdw+T1LR/Xx2sXiOBnJz8kfmyf2Q4IaV/NB784C9qFCiaSPPE7qeIssbteDM1pA4qvxe4AWrS3ArD3StlEPo1EGIk42PYXZk9mXRdp1lOgACN9gunDnxfkVSj7IYyUJyibi9GhHWinBPEZskp3m6SPFtJAy7JcmZBhN36L1ffvfw88GNdCZ9po/CX8MOAb4NREF0KdRAbCD8yW6hzJx/vyxeHcvM8rZU8pODYtaMsy8iNKuPLTquHAN5aHFnMX0Vpp4601TENtu5M21vCwmo6HG1AxZWOqMAydhuMSNp6LOj0mvQcbsBE4atEe7F2RiI1uBFtIE428qH+w6BfAHbE/qj+rULk6COHzBCVj4URhn1ezyxsNUM2zGMf2kTg/9e+n6aGhZT3sCzUYaOCOsov1oyelC7fvr4jlIGr7HM8Lbcdeup5LA6bqGqbqWkf0lhYOUOzAvD2oSY1gcKUgXLJSwwKts1tRo+wh/Ag/Aszs7v8llRIkfqKNlGvlOFxuv65W05FHPN3MKubWAs64p9Lz1VSCim8f0LihN8m9au68X9f4c7Bcx1SrhYVgQp9pua1/EtbNQvTGl6l/A5WhxDUVEdoQM9vnb78FdBtOQT3KFzDMbOCHw7nMUyADL5xeT1dgZDvoiR2jJ6ghfrlRAZst27FF60sPI6lbrO2QxOnhcicqYCBxfIay2AxKrNhZxHgDOkat71PtA7ciYao7voMRjCTN0wMT0Bq7+sBCr1+I7S2ZCJ/Feh5xcxUmph3XcLAffqjPN9BjIU9U0RUPYH2hrCn1IOncgxudglf3I5oHiIccGI5GkUTm8pPmZ6kXLXRwQ7QjhIzpkVZFS+mdluoudFdnoJymvHJVpULHHrcwA/dMjwi1fmY9ftpTqRfN9ueYOtFvAqZ/6+bqNhDO+wxwyKRI39dQZLdP0VPmEsN70vwvRe3gRfIUheFKT30QQwJqPUM/SZAn2yPajbNc1TjSwz7fopQsdT/NCMGxQAl+C0fPjGwW9XbWUf6OgBwiCskoY4');
   if(!crypto.subtle || typeof DecompressionStream==='undefined')throw Error('Utiliza un navegador actualizado.');
@@ -75,7 +75,7 @@ window.Demo = (() => {
   const pairKeys=p=>p.p1&&p.p2?[p.p1,p.p2]:[pid('A',p.a),pid('J',p.j)];
   const byKey=new Map(players.map(p=>[pid(p.grupo,p.id),p]));
   const occupied=(g,n)=>d.curso.some(p=>pairKeys(p).includes(pid(g,n)));
-  const played=(x,y)=>d.historial.some(p=>{const [a,b]=pairKeys(p);return (a===x&&b===y)||(a===y&&b===x);});
+  const pairId=(x,y)=>[x,y].sort().join('|');
   function fail(msg){throw Error(msg);}
   function match(p){
     const [x,y]=pairKeys(p).map(k=>byKey.get(k));
@@ -117,23 +117,24 @@ window.Demo = (() => {
           if(d.curso.length>=17&&p.confirmarExceso!==true)fail('Hay 17 o más partidas en curso. Confirma antes de generar otra.');
           const a=available('A',d.activos).filter(n=>!occupied('A',n)).map(n=>pid('A',n));
           const j=available('J',J.map(x=>x.id)).filter(n=>!occupied('J',n)).map(n=>pid('J',n));
-          const mixtas=[], iguales=[];
-          const add=(list,x,y)=>{if(!played(x,y))list.push({p1:x,p2:y});};
-          for(const x of a)for(const y of j)add(mixtas,x,y);
-          if(!mixtas.length)for(const group of [a,j])for(let x=0;x<group.length;x++)for(let y=x+1;y<group.length;y++)add(iguales,group[x],group[y]);
-          const pairs=mixtas.length?mixtas:iguales;
-          if(!pairs.length)fail('No hay enfrentamientos disponibles. Comprueba los jugadores libres o las partidas ya jugadas.');
-          // Dentro del tipo de partida prioritario, elegir primero a quienes menos han jugado.
+          const counts=new Map();
+          for(const h of d.historial){const k=pairId(...pairKeys(h));counts.set(k,(counts.get(k)||0)+1);}
+          const pairs=[];
+          const add=(x,y)=>pairs.push({p1:x,p2:y,repeticiones:counts.get(pairId(x,y))||0,mixta:x[0]!==y[0]});
+          for(const x of a)for(const y of j)add(x,y);
+          for(const group of [a,j])for(let x=0;x<group.length;x++)for(let y=x+1;y<group.length;y++)add(group[x],group[y]);
+          if(!pairs.length)fail('No hay dos jugadores libres disponibles.');
+          // Primero evitar repeticiones de ambas tandas; después priorizar las mixtas y equilibrar las partidas.
           const pj=k=>{const s=d.stats[k];return s.v+s.t+s.d;};
-          const priority=pair=>{const x=pj(pair.p1),y=pj(pair.p2);return [Math.min(x,y),Math.max(x,y)];};
-          let best=[Infinity,Infinity], fair=[];
+          const priority=pair=>{const x=pj(pair.p1),y=pj(pair.p2);return [pair.repeticiones,pair.mixta?0:1,Math.min(x,y),Math.max(x,y)];};
+          let best=[Infinity,Infinity,Infinity,Infinity], fair=[];
           for(const pair of pairs){
             const score=priority(pair);
-            const cmp=score[0]-best[0]||score[1]-best[1];
+            const cmp=score[0]-best[0]||score[1]-best[1]||score[2]-best[2]||score[3]-best[3];
             if(cmp<0){best=score;fair=[pair];}
             else if(cmp===0)fair.push(pair);
           }
-          const pair=fair[Math.floor(Math.random()*fair.length)];d.curso.push({...pair,id:++d.numero});msg=`Partida ${d.numero} generada.`;break;
+          const {p1,p2,repeticiones}=fair[Math.floor(Math.random()*fair.length)];d.curso.push({p1,p2,id:++d.numero});msg=`Partida ${d.numero} generada.`+(repeticiones?' Enfrentamiento repetido: no había una pareja libre que se hubiera enfrentado menos veces.':'');break;
         }
         case 'terminar': {
           const i=d.curso.findIndex(x=>x.id===p.id);if(i<0)fail('La partida ya no está en curso.');if(!['1','2','3'].includes(p.resultado))fail('Resultado no válido.');
