@@ -7,7 +7,7 @@ const Demo = (() => {
   const J = Array.from({length:10},(_,i)=>({grupo:'J',id:i+1,nombre:`Jubilado de prueba ${String(i+1).padStart(2,'0')}`,curso:'Jubilados'}));
   const players = [...A,...J];
   const pid = (g,n)=>g+':'+n;
-  const fresh = ()=>({tanda:0,activos:[],restantes:A.map(p=>p.id),asignados:[],ausentes:[],curso:[],historial:[],numero:0,stats:Object.fromEntries(players.map(p=>[pid(p.grupo,p.id),{v:0,t:0,d:0}]))});
+  const fresh = ()=>({finalizado:false,tanda:0,activos:[],restantes:A.map(p=>p.id),asignados:[],ausentes:[],curso:[],historial:[],numero:0,stats:Object.fromEntries(players.map(p=>[pid(p.grupo,p.id),{v:0,t:0,d:0}]))});
   let d=fresh();
   try { const saved=localStorage.getItem(key); if(saved) d=JSON.parse(saved); } catch { d=fresh(); }
   const absent=(g,n)=>d.ausentes.includes(pid(g,n));
@@ -32,16 +32,49 @@ const Demo = (() => {
     const [x,y]=pairKeys(p).map(k=>byKey.get(k));
     return {id:p.id,jugador1:x.nombre,jugador2:y.nombre,curso1:x.curso,curso2:y.curso,grupo1:x.grupo,grupo2:y.grupo,desempate:!!p.desempate};
   }
+  function championship(ranking,group){
+    const pool=ranking.filter(p=>p.grupo===group&&p.pj>0);
+    if(!pool.length)return {candidatos:[],criterio:'Sin partidas disputadas'};
+    const top=Math.max(...pool.map(p=>p.puntos));
+    let tied=pool.filter(p=>p.puntos===top);
+    let criterio='Puntos';
+    if(tied.length>1){
+      const keys=tied.map(p=>pid(p.grupo,p.id)), scores=new Map(keys.map(k=>[k,0])), meetings=new Map();
+      for(const m of d.historial){
+        const [x,y]=pairKeys(m);
+        if(!scores.has(x)||!scores.has(y))continue;
+        const k=pairId(x,y);meetings.set(k,(meetings.get(k)||0)+1);
+        if(m.resultado==='1')scores.set(x,scores.get(x)+3);
+        else if(m.resultado==='2')scores.set(y,scores.get(y)+3);
+        else if(m.resultado==='3'){scores.set(x,scores.get(x)+1);scores.set(y,scores.get(y)+1);}
+      }
+      const complete=meetings.size===keys.length*(keys.length-1)/2&&new Set(meetings.values()).size===1;
+      if(complete){
+        const max=Math.max(...scores.values()), next=tied.filter(p=>scores.get(pid(p.grupo,p.id))===max);
+        if(next.length<tied.length){tied=next;criterio='Enfrentamientos directos';}
+      }
+      if(tied.length>1){
+        const most=Math.max(...tied.map(p=>p.v)),next=tied.filter(p=>p.v===most);
+        if(next.length<tied.length){tied=next;criterio='Mayor número de victorias';}
+      }
+    }
+    return {candidatos:tied.map(({nombre,curso,puntos,pj,v})=>({nombre,curso,puntos,pj,v})),criterio:tied.length===1?criterio:'Empate sin resolver'};
+  }
   function state(mensaje){
     const participantes=players.map(p=>({...p,ausente:absent(p.grupo,p.id),ocupado:occupied(p.grupo,p.id)}));
     const clasificacion=participantes.map(p=>{const {v,t,d:der}=d.stats[pid(p.grupo,p.id)];return {...p,v,t,d:der,pj:v+t+der,puntos:3*v+t};}).filter(p=>(p.grupo==='J'||d.asignados.includes(p.id))&&(!p.ausente||p.pj)).sort((a,b)=>b.puntos-a.puntos||a.nombre.localeCompare(b.nombre,'es'));
     let last=null,pos=0;clasificacion.forEach((p,i)=>{if(p.puntos!==last){last=p.puntos;pos=i+1;}p.pos=pos;});
-    return {mensaje,tanda:d.tanda,alumnos:available('A',d.activos).length,jubilados:available('J',J.map(p=>p.id)).length,ausentes:d.ausentes.length,restantes:available('A',d.restantes).length,tandaInfo:nextInfo(),curso:d.curso.map(match),historial:d.historial.slice().reverse().map(p=>({...match(p),resultado:p.resultado,tanda:p.tanda})),clasificacion,participantes};
+    return {mensaje,finalizado:!!d.finalizado,campeones:{A:championship(clasificacion,'A'),J:championship(clasificacion,'J')},sinJugar:clasificacion.filter(p=>!p.ausente&&!p.pj).length,tanda:d.tanda,alumnos:available('A',d.activos).length,jubilados:available('J',J.map(p=>p.id)).length,ausentes:d.ausentes.length,restantes:available('A',d.restantes).length,tandaInfo:nextInfo(),curso:d.curso.map(match),historial:d.historial.slice().reverse().map(p=>({...match(p),resultado:p.resultado,tanda:p.tanda})),clasificacion,participantes};
   }
   function action(name,p={}){
     const before=JSON.stringify(d);let msg='';
     try {
+      if(d.finalizado&&name!=='reiniciar')fail('El torneo ya está finalizado.');
       switch(name){
+        case 'finalizar': {
+          if(d.tanda!==2||d.curso.length)fail('Finaliza la segunda tanda y registra todas las partidas en curso.');
+          d.finalizado=true;msg='Torneo finalizado. Resultados guardados.';break;
+        }
         case 'configurar': {
           if(d.tanda===2||d.curso.length)fail('No puedes cambiar de tanda mientras haya partidas o si ya estás en la segunda.');
           const {first,preferred,other}=groupsForNext();
