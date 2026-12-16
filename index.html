@@ -17,13 +17,15 @@ dialog[aria-labelledby="private-login-title"] .project-credit{color:#79551b!impo
 #courseHint{background:#fff0ee;border:1px solid #e4a5a0;border-radius:5px;color:#a41616;padding:10px 12px;font-size:15px;font-weight:700}
 #attendanceReminder{width:min(720px,calc(100vw - 32px));max-width:none;padding:clamp(22px,4vw,40px);border:2px solid #c6a15b}#attendanceReminder h2{font-size:clamp(25px,3vw,34px);margin:10px 0}#attendanceReminder p,#attendanceReminder li{font-size:clamp(15px,1.7vw,20px);line-height:1.55}#attendanceReminder ol{padding-left:26px;margin:20px 0}#attendanceReminder li{padding:9px 0}#attendanceReminder .dialog-actions{flex-wrap:wrap}#attendanceReminder button{min-height:50px}.attendance-order{display:flex;flex-wrap:wrap;gap:8px 18px;background:#f2e7d0;border-left:4px solid #b99550;color:#493514;padding:12px;margin:0 0 16px;font-size:14px;line-height:1.5}
 .attendance-gate{background:#fff0ee;border:2px solid #ba2929;border-radius:6px;padding:18px;margin:0 0 18px;color:#951c1c}.attendance-gate>strong{display:block;font-size:clamp(17px,2.1vw,25px);line-height:1.25}.attendance-gate p{color:#951c1c;font-size:15px;line-height:1.5}.attendance-gate.reviewed{background:#e8f4e9;border-color:#39734d;color:#235a36}.attendance-gate.reviewed p{color:#235a36}.attendance-review-finish{position:sticky;bottom:0;background:#fffdf8;border-top:2px solid #c6a15b;padding:15px 0 0;margin-top:12px}.attendance-review-finish button{width:100%;min-height:56px;font-size:17px}.attendance-review-finish p{text-align:center}.setup-actions input:disabled{background:#e7e4dc;color:#625e54;cursor:not-allowed}#reminderAttendance{min-height:55px;font-size:17px}
+.title-contender{display:block;width:fit-content;max-width:100%;margin:7px auto 0;padding:4px 8px;border:1px solid #a87b31;border-radius:4px;background:#ffe5a0;color:#583b0b;font-size:11px;font-weight:800;letter-spacing:.3px;text-align:center;line-height:1.3}
+.players .title-contender{margin-left:0}.new-match-players .title-contender{font-size:clamp(12px,1.5vw,19px);margin-top:12px;padding:7px 10px}
 </style><script type="module">
 const loadScript = src => new Promise((resolve,reject)=>{
   const s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=()=>reject(Error('No se pudo cargar '+src));document.head.append(s);
 });
 const decode = value => Uint8Array.from(atob(value.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(value.length/4)*4,'=')),c=>c.charCodeAt(0));
 async function start(){
-  if(new URLSearchParams(location.search).get('demo')==='1'){await loadScript('./demo-intergeneracional-v3.js');await loadScript('./app-archivo-v1.js');return;}
+  if(new URLSearchParams(location.search).get('demo')==='1'){await loadScript('./demo-titulos-v4.js');await loadScript('./app-titulos-v4.js');return;}
   if(location.hash.startsWith('#acceso=')) history.replaceState(null,'',location.pathname+location.search);
   const encrypted=decode('BH7vND4brpMJhh+7v+aAroTwv4GF+WKIq6M1UBifr+xbu+0F9ZQFR6GfL0ps73rUArnlhGtACYFSsMZAxCC/CXDQkFeSqCEnq9mDB6b2ylCjMwPdESbH9eJpjuHEKalTHVR8TiA4o7Z67Emk1j4Iit0gm6Z3MUBBC3HVh3cNxPEhLao6cUIhEI8UBzAJO+KbZM1dMBqlLVth4Wv5Z3xEu4hsjJOdowWTKUPy+EE9O+zykAW724mI+6CbTuiwR605Vl7au+swfi+J6YuVMPKLg7Jn9Eq828kanjobV7nNpnwogyAqriQnIIZMrUT7afpyEApzd1T2bvV2OpzcdeqdB7pCGUSVOqs55xlEw8vlqlWNvfXy+H0FriDj8L8LZURhtfE0AeY+gTmu9TYW+dbJAQlxu21yIMw10ddBIbN7wRyeOiewPhwGhFJen7BwcsxLHhVEdVb5OAJfFjIlkF+yjtszg9gtjB9MHRt1uzdCDdfhhLHffSW3ihb3b/E8uP38o9FeC3lTfu9GVL0Pikp0N4l8dk4Jls8SOwCC7bEOeyfE+spH97I4cDJAFYiB0lEGHhktOMwDVYjnh64jrCEvuO2cBDKj9FPV0eF78CqkdoT6/w/xQoWk7IpdPamzO9HVDHj3icO1xlQqABNq1cEofgloTgEMzuoT96kEhZyRGHW+81AHpFXGNuHQnt5DTWYqRg4BYIXB6I4kJ0lMVNY9Zf3qt4vncoetZPzz4Sf2471eOeYKYd0w/IhWIKnfSY3p5jJahJqmWdw+T1LR/Xx2sXiOBnJz8kfmyf2Q4IaV/NB784C9qFCiaSPPE7qeIssbteDM1pA4qvxe4AWrS3ArD3StlEPo1EGIk42PYXZk9mXRdp1lOgACN9gunDnxfkVSj7IYyUJyibi9GhHWinBPEZskp3m6SPFtJAy7JcmZBhN36L1ffvfw88GNdCZ9po/CX8MOAb4NREF0KdRAbCD8yW6hzJx/vyxeHcvM8rZU8pODYtaMsy8iNKuPLTquHAN5aHFnMX0Vpp4601TENtu5M21vCwmo6HG1AxZWOqMAydhuMSNp6LOj0mvQcbsBE4atEe7F2RiI1uBFtIE428qH+w6BfAHbE/qj+rULk6COHzBCVj4URhn1ezyxsNUM2zGMf2kTg/9e+n6aGhZT3sCzUYaOCOsov1oyelC7fvr4jlIGr7HM8Lbcdeup5LA6bqGqbqWkf0lhYOUOzAvD2oSY1gcKUgXLJSwwKts1tRo+wh/Ag/Aszs7v8llRIkfqKNlGvlOFxuv65W05FHPN3MKubWAs64p9Lz1VSCim8f0LihN8m9au68X9f4c7Bcx1SrhYVgQp9pua1/EtbNQvTGl6l/A5WhxDUVEdoQM9vnb78FdBtOQT3KFzDMbOCHw7nMUyADL5xeT1dgZDvoiR2jJ6ghfrlRAZst27FF60sPI6lbrO2QxOnhcicqYCBxfIay2AxKrNhZxHgDOkat71PtA7ciYao7voMRjCTN0wMT0Bq7+sBCr1+I7S2ZCJ/Feh5xcxUmph3XcLAffqjPN9BjIU9U0RUPYH2hrCn1IOncgxudglf3I5oHiIccGI5GkUTm8pPmZ6kXLXRwQ7QjhIzpkVZFS+mdluoudFdnoJymvHJVpULHHrcwA/dMjwi1fmY9ftpTqRfN9ueYOtFvAqZ/6+bqNhDO+wxwyKRI39dQZLdP0VPmEsN70vwvRe3gRfIUheFKT30QQwJqPUM/SZAn2yPajbNc1TjSwz7fopQsdT/NCMGxQAl+C0fPjGwW9XbWUf6OgBwiCskoY4');
   if(!crypto.subtle || typeof DecompressionStream==='undefined')throw Error('Utiliza un navegador actualizado.');
@@ -80,7 +82,7 @@ window.Demo = (() => {
   function fail(msg){throw Error(msg);}
   function match(p){
     const [x,y]=pairKeys(p).map(k=>byKey.get(k));
-    return {id:p.id,jugador1:x.nombre,jugador2:y.nombre,curso1:x.curso,curso2:y.curso,grupo1:x.grupo,grupo2:y.grupo,desempate:!!p.desempate};
+    return {id:p.id,jugador1:x.nombre,jugador2:y.nombre,curso1:x.curso,curso2:y.curso,grupo1:x.grupo,grupo2:y.grupo,desempate:!!p.desempate,titulo1:p.titulo1??!!p.desempate,titulo2:p.titulo2??!!p.desempate};
   }
 
   // Archivo independiente: guardar ANTES de borrar o sustituir el torneo activo.
@@ -215,30 +217,36 @@ window.Demo = (() => {
             const top=Math.max(0,...ranked.map(points));
             leaders.set(group,new Set(top>0?ranked.filter(k=>points(k)===top):[]));
           }
-          const isTie=pair=>!pair.mixta&&leaders.get(pair.p1[0]).has(pair.p1)&&leaders.get(pair.p1[0]).has(pair.p2);
-          // Tras unas tablas en un desempate, dar opción a otras partidas antes de repetir inmediatamente la misma pareja.
+          // Un jugador disputa el liderato si comparte el primer puesto de su categoría.
+          const title=k=>leaders.get(k[0]).size>1&&leaders.get(k[0]).has(k);
+          const isTie=pair=>!pair.mixta&&title(pair.p1)&&title(pair.p2);
           const lastByPlayer=new Map();
           for(const h of d.historial)for(const k of pairKeys(h))lastByPlayer.set(k,h);
-          const urgent=pair=>{
-            if(!isTie(pair))return false;
+          const recentlyDrew=pair=>{
             const last=lastByPlayer.get(pair.p1);
-            return !(last&&last===lastByPlayer.get(pair.p2)&&last.desempate&&last.resultado==='3');
+            return !!(last&&last===lastByPlayer.get(pair.p2)&&last.resultado==='3');
           };
           const priority=pair=>{
             const x=pjTanda(pair.p1),y=pjTanda(pair.p2);
-            // Primero cubrir las primeras partidas de la tanda. Los desempates
-            // tienen prioridad una vez que los dos candidatos ya han jugado en ella.
-            // Si hay una pareja mixta con un alumno pendiente, tiene prioridad absoluta.
-            return [primeraMixta(pair)?0:1,Number(x>0)+Number(y>0),x>0&&y>0&&urgent(pair)?0:1,pair.repeticiones,pair.mixta?0:1,Math.min(x,y),Math.max(x,y)];
+            const t1=title(pair.p1),t2=title(pair.p2);
+            // No repetir inmediatamente unas tablas si existen alternativas.
+            const contest=recentlyDrew(pair)?3:
+              pair.mixta&&t1&&t2?0:isTie(pair)?1:pair.mixta&&(t1||t2)?2:3;
+            // Primera partida intergeneracional, participación, lucha por liderato,
+            // preferencia mixta, evitar repeticiones y equilibrar participación.
+            return [primeraMixta(pair)?0:1,Number(x>0)+Number(y>0),contest,pair.mixta?0:1,pair.repeticiones,Math.max(x,y),Math.min(x,y)];
           };
-          let best=[Infinity,Infinity,Infinity,Infinity,Infinity,Infinity,Infinity], fair=[];
+          let best=null,fair=[];
           for(const pair of pairs){
             const score=priority(pair);
-            const cmp=score[0]-best[0]||score[1]-best[1]||score[2]-best[2]||score[3]-best[3]||score[4]-best[4]||score[5]-best[5]||score[6]-best[6];
+            const cmp=best?score.reduce((diff,v,i)=>diff||v-best[i],0):-1;
             if(cmp<0){best=score;fair=[pair];}
             else if(cmp===0)fair.push(pair);
           }
-          const selected=fair[Math.floor(Math.random()*fair.length)], {p1,p2,repeticiones}=selected, desempate=isTie(selected);d.curso.push({p1,p2,id:++d.numero,desempate});msg=`Partida ${d.numero} generada.`+(desempate?' Desempate del primer puesto de '+(p1[0]==='A'?'alumnos.':'jubilados.'):'')+(repeticiones?' Enfrentamiento repetido.':'');break;
+          const selected=fair[Math.floor(Math.random()*fair.length)];
+          const {p1,p2,repeticiones}=selected,desempate=isTie(selected),titulo1=title(p1),titulo2=title(p2);
+          d.curso.push({p1,p2,id:++d.numero,desempate,titulo1,titulo2});
+          msg='Partida '+d.numero+' generada.'+(desempate?' Desempate directo del liderato.':selected.mixta&&(titulo1||titulo2)?' Enfrentamiento intergeneracional por el liderato.':'')+(repeticiones?' Enfrentamiento repetido.':'');break;
         }
         case 'terminar': {
           const i=d.curso.findIndex(x=>x.id===p.id);if(i<0)fail('La partida ya no está en curso.');if(!['1','2','3'].includes(p.resultado))fail('Resultado no válido.');
@@ -268,7 +276,7 @@ window.Demo = (() => {
 
   document.querySelector('.sidebar-bottom .local').replaceChildren(Object.assign(document.createElement('i'),{}),document.createTextNode(' TORNEO · Acceso privado'));
   document.querySelector('main header .eyebrow').textContent='CONTROL DE COMPETICIÓN';
-  await loadScript('./app-archivo-v1.js');
+  await loadScript('./app-titulos-v4.js');
 }
 start().catch(e=>{document.getElementById('notice').hidden=false;document.getElementById('notice').classList.add('error');document.getElementById('notice').textContent='No se ha podido abrir el torneo: '+e.message;document.getElementById('saved').textContent='Error de acceso';document.querySelectorAll('button').forEach(b=>b.disabled=true);});
 </script></head><body>
@@ -291,9 +299,9 @@ start().catch(e=>{document.getElementById('notice').hidden=false;document.getEle
   <div class="new-match-heading">♞ &nbsp; NUEVO ENFRENTAMIENTO</div>
   <h2 id="newMatchTitle">Partida</h2>
   <div class="new-match-players">
-    <div><span id="newMatchStudentCourse" class="new-match-course"></span><strong id="newMatchStudent"></strong></div>
+    <div><span id="newMatchStudentCourse" class="new-match-course"></span><strong id="newMatchStudent"></strong><span id="newMatchTitle1" class="title-contender" hidden>SE JUEGA EL TÍTULO</span></div>
     <span class="new-match-vs">VS</span>
-    <div><span id="newMatchRetireeCourse" class="new-match-course"></span><strong id="newMatchRetiree"></strong></div>
+    <div><span id="newMatchRetireeCourse" class="new-match-course"></span><strong id="newMatchRetiree"></strong><span id="newMatchTitle2" class="title-contender" hidden>SE JUEGA EL TÍTULO</span></div>
   </div>
   <p class="new-match-caption">La partida ya está en curso.</p>
   <div class="new-match-track" aria-hidden="true"><div class="new-match-progress"></div></div><div class="project-credit">Proyecto de <strong>Álex Valiente Cebrián</strong></div>
