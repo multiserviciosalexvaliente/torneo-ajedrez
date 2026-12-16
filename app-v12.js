@@ -124,7 +124,6 @@ function confirmTournamentEnd(){
   if(!state||busy||state.tanda!==2||state.curso.length||state.finalizado)return;
   const dialog=$('championsDialog');
   dialog.replaceChildren(el('h2','¿Finalizar el torneo?'),el('p','Se cerrarán las dos tandas. No podrás crear más partidas ni cambiar resultados.'));
-  if(state.sinJugar)dialog.append(el('p','ATENCIÓN: '+state.sinJugar+' participantes no han disputado ninguna partida.'));
   const cancel=el('button','Volver al torneo','secondary'),finish=el('button','Sí, finalizar torneo','primary');
   cancel.type=finish.type='button';cancel.onclick=()=>dialog.close();
   finish.onclick=async()=>{if(await action('finalizar'))showChampions();};
