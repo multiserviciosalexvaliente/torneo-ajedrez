@@ -93,11 +93,11 @@ const Demo = (() => {
             const last=lastByPlayer.get(pair.p1);
             return !(last&&last===lastByPlayer.get(pair.p2)&&last.desempate&&last.resultado==='3');
           };
-          const priority=pair=>{const x=pj(pair.p1),y=pj(pair.p2);return [urgent(pair)?0:1,pair.repeticiones,pair.mixta?0:1,Math.min(x,y),Math.max(x,y)];};
-          let best=[Infinity,Infinity,Infinity,Infinity,Infinity], fair=[];
+          const priority=pair=>{const x=pj(pair.p1),y=pj(pair.p2);return [Number(x>0)+Number(y>0),urgent(pair)?0:1,pair.repeticiones,pair.mixta?0:1,Math.min(x,y),Math.max(x,y)];};
+          let best=[Infinity,Infinity,Infinity,Infinity,Infinity,Infinity], fair=[];
           for(const pair of pairs){
             const score=priority(pair);
-            const cmp=score[0]-best[0]||score[1]-best[1]||score[2]-best[2]||score[3]-best[3]||score[4]-best[4];
+            const cmp=score[0]-best[0]||score[1]-best[1]||score[2]-best[2]||score[3]-best[3]||score[4]-best[4]||score[5]-best[5];
             if(cmp<0){best=score;fair=[pair];}
             else if(cmp===0)fair.push(pair);
           }
